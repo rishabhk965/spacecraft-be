@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthUser } from './auth.types';
+import { getJwtSecret } from './jwt-secret.util';
 
 interface RequestWithUser {
   headers: {
@@ -26,8 +27,11 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       request.user = await this.jwtService.verifyAsync<AuthUser>(token, {
-        secret: this.configService.get<string>('JWT_ACCESS_SECRET') ?? 'dev-access-secret',
+        secret: getJwtSecret(this.configService, 'JWT_ACCESS_SECRET'),
       });
+      if (request.user.tokenType !== 'access') {
+        throw new UnauthorizedException('Invalid access token');
+      }
       return true;
     } catch {
       throw new UnauthorizedException('Invalid bearer token');

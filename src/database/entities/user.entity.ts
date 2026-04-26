@@ -16,6 +16,12 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 120 })
   name: string;
 
+  @Column({ type: 'varchar', length: 80, nullable: true })
+  firstName: string | null;
+
+  @Column({ type: 'varchar', length: 80, nullable: true })
+  lastName: string | null;
+
   @OneToMany(() => SpaceEntity, (space) => space.user)
   spaces: SpaceEntity[];
 

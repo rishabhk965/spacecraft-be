@@ -4,11 +4,12 @@ import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { JwtRefreshGuard } from './jwt-refresh.guard';
 
 @Module({
   imports: [JwtModule.register({}), UsersModule],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [JwtAuthGuard, AuthService, JwtModule],
+  providers: [AuthService, JwtAuthGuard, JwtRefreshGuard],
+  exports: [JwtAuthGuard, JwtRefreshGuard, AuthService, JwtModule],
 })
 export class AuthModule {}

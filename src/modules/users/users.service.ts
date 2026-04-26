@@ -25,7 +25,14 @@ export class UsersService {
       throw new ConflictException('Email is already registered');
     }
 
-    const user = await this.usersRepository.save(this.usersRepository.create(input));
+    const [firstName, ...lastNameParts] = input.name.trim().split(' ');
+    const user = await this.usersRepository.save(
+      this.usersRepository.create({
+        ...input,
+        firstName: firstName || null,
+        lastName: lastNameParts.join(' ') || null,
+      }),
+    );
     await this.subscriptionsRepository.save(
       this.subscriptionsRepository.create({
         userId: user.id,

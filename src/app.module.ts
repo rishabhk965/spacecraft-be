@@ -5,9 +5,16 @@ import { AiPipelineModule } from './modules/ai-pipeline/ai-pipeline.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { ImageUploadModule } from './modules/image-upload/image-upload.module';
+import { ItemsModule } from './modules/items/items.module';
+import { NavigationModule } from './modules/navigation/navigation.module';
+import { ProfileModule } from './modules/profile/profile.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { SceneModule } from './modules/scene/scene.module';
 import { SpacesModule } from './modules/spaces/spaces.module';
+import { SpaceGenerationModule } from './modules/space-generation/space-generation.module';
+import { SpaceVisionModule } from './modules/space-vision/space-vision.module';
+import { SupportModule } from './modules/support/support.module';
 import { ThemesModule } from './modules/themes/themes.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -27,8 +34,15 @@ import { UsersModule } from './modules/users/users.module';
     }),
     UsersModule,
     AuthModule,
+    ProfileModule,
+    NavigationModule,
+    SupportModule,
     BillingModule,
     SpacesModule,
+    ItemsModule,
+    ImageUploadModule,
+    SpaceVisionModule,
+    SpaceGenerationModule,
     AssetsModule,
     ThemesModule,
     SceneModule,

@@ -1,0 +1,33 @@
+import { Repository } from 'typeorm';
+import { ItemDefinitionInterface } from '../../common/interfaces/item.interface';
+import { SceneJsonInterface } from '../../common/interfaces/scene.interface';
+import { ItemEntity } from '../../database/entities/item.entity';
+import { SceneVersionEntity } from '../../database/entities/scene-version.entity';
+import { SpacesService } from '../spaces/spaces.service';
+import { DefaultSpaceType } from './default-item-library';
+import { CreateItemDto } from './dto/create-item.dto';
+import { GenerateLayoutDto } from './dto/generate-layout.dto';
+import { ItemResponseDto } from './dto/item-response.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
+import { ItemFactoryService } from './item-factory.service';
+import { ItemLLMService } from './item-llm.service';
+import { SpaceCompositionService } from './space-composition.service';
+export declare class ItemsService {
+    private readonly itemsRepository;
+    private readonly sceneVersionsRepository;
+    private readonly spacesService;
+    private readonly itemFactoryService;
+    private readonly itemLLMService;
+    private readonly spaceCompositionService;
+    constructor(itemsRepository: Repository<ItemEntity>, sceneVersionsRepository: Repository<SceneVersionEntity>, spacesService: SpacesService, itemFactoryService: ItemFactoryService, itemLLMService: ItemLLMService, spaceCompositionService: SpaceCompositionService);
+    create(userId: string, dto: CreateItemDto): Promise<ItemResponseDto>;
+    createManyFromDefinitions(spaceId: string, userId: string, definitions: ItemDefinitionInterface[]): Promise<ItemResponseDto[]>;
+    listBySpace(spaceId: string, userId: string): Promise<ItemResponseDto[]>;
+    findEntitiesBySpace(spaceId: string, userId: string): Promise<ItemEntity[]>;
+    update(id: string, userId: string, dto: UpdateItemDto): Promise<ItemResponseDto>;
+    createDefaultItems(spaceId: string, userId: string, spaceType: DefaultSpaceType): Promise<ItemResponseDto[]>;
+    generateLayout(spaceId: string, userId: string, dto: GenerateLayoutDto): Promise<ItemResponseDto[]>;
+    composeScene(spaceId: string, userId: string): Promise<SceneVersionEntity>;
+    createSceneVersionFromSceneJson(spaceId: string, userId: string, sceneJson: SceneJsonInterface): Promise<SceneVersionEntity>;
+    private findOwnedItem;
+}

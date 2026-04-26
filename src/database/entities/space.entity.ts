@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { FurnitureInputEntity } from './furniture-input.entity';
+import { ItemEntity } from './item.entity';
 import { RecommendationEntity } from './recommendation.entity';
 import { SceneVersionEntity } from './scene-version.entity';
 import { SpaceAssetEntity } from './space-asset.entity';
@@ -31,6 +32,9 @@ export class SpaceEntity {
 
   @OneToMany(() => FurnitureInputEntity, (input) => input.space)
   furnitureInputs: FurnitureInputEntity[];
+
+  @OneToMany(() => ItemEntity, (item) => item.space)
+  items: ItemEntity[];
 
   @OneToMany(() => SceneVersionEntity, (sceneVersion) => sceneVersion.space)
   sceneVersions: SceneVersionEntity[];
