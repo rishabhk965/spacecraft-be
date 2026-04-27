@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiResponseDto } from '../../common/dto/api-response.dto';
 import { AuthUser } from '../auth/auth.types';
@@ -6,6 +6,8 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateFurnitureInputDto } from './dto/create-furniture-input.dto';
 import { CreateSpaceDto } from './dto/create-space.dto';
+import { GenerateAiDesignDto } from './dto/generate-ai-design.dto';
+import { UpdateSpaceItemsDto } from './dto/update-space-items.dto';
 import { SpacesService } from './spaces.service';
 
 @ApiTags('Spaces')
@@ -28,6 +30,24 @@ export class SpacesController {
   @Get(':id')
   async get(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return new ApiResponseDto('Space fetched', await this.spacesService.findOwned(id, user.id));
+  }
+
+  @Patch(':id/items')
+  async updateItems(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateSpaceItemsDto,
+  ) {
+    return new ApiResponseDto('Space items updated', await this.spacesService.updateItems(id, user.id, dto));
+  }
+
+  @Post(':id/ai-design')
+  async generateAiDesign(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: GenerateAiDesignDto,
+  ) {
+    return new ApiResponseDto('AI design insight generated', await this.spacesService.generateAiDesign(id, user.id, dto));
   }
 
   @Post(':id/furniture-inputs')

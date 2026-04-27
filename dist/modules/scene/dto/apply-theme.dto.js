@@ -13,12 +13,12 @@ exports.ApplyThemeDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class ApplyThemeDto {
-    themeKey;
+    themeId;
 }
 exports.ApplyThemeDto = ApplyThemeDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'modern' }),
-    (0, class_validator_1.IsString)(),
+    (0, swagger_1.ApiProperty)({ example: '11111111-1111-4111-8111-111111111111' }),
+    (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
-], ApplyThemeDto.prototype, "themeKey", void 0);
+], ApplyThemeDto.prototype, "themeId", void 0);
 //# sourceMappingURL=apply-theme.dto.js.map

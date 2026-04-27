@@ -10,6 +10,7 @@ exports.RecommendationsModule = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const recommendation_entity_1 = require("../../database/entities/recommendation.entity");
+const ai_module_1 = require("../ai/ai.module");
 const auth_module_1 = require("../auth/auth.module");
 const scene_module_1 = require("../scene/scene.module");
 const spaces_module_1 = require("../spaces/spaces.module");
@@ -23,6 +24,7 @@ exports.RecommendationsModule = RecommendationsModule = __decorate([
     (0, common_1.Module)({
         imports: [
             typeorm_1.TypeOrmModule.forFeature([recommendation_entity_1.RecommendationEntity]),
+            ai_module_1.AiModule,
             auth_module_1.AuthModule,
             spaces_module_1.SpacesModule,
             scene_module_1.SceneModule,

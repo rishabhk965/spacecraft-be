@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SceneVersionEntity } from '../../database/entities/scene-version.entity';
+import { SpaceCompositionService } from '../items/space-composition.service';
 import { SpacesService } from '../spaces/spaces.service';
 import { ThemeEngineService } from '../themes/theme-engine.service';
 import { ApplyThemeDto } from './dto/apply-theme.dto';
@@ -15,6 +16,7 @@ export class SceneService {
     private readonly sceneVersionsRepository: Repository<SceneVersionEntity>,
     private readonly spacesService: SpacesService,
     private readonly themeEngineService: ThemeEngineService,
+    private readonly spaceCompositionService: SpaceCompositionService,
   ) {}
 
   async latest(spaceId: string, userId: string): Promise<SceneVersionEntity> {
@@ -77,8 +79,12 @@ export class SceneService {
 
   async applyTheme(spaceId: string, userId: string, dto: ApplyThemeDto): Promise<SceneVersionEntity> {
     const latest = await this.latest(spaceId, userId);
-    const sceneJson = this.themeEngineService.applyTheme(latest.sceneJson, dto.themeKey);
-    await this.spacesService.updateTheme(spaceId, userId, dto.themeKey);
+    const space = await this.spacesService.updateTheme(spaceId, userId, dto.themeId);
+    const theme = await this.themeEngineService.getThemeById(space.themeId);
+    const sceneJson = this.themeEngineService.applyTheme(
+      this.spaceCompositionService.composeSpaceItems(space.items ?? [], theme.key),
+      theme,
+    );
     return this.createVersion(spaceId, userId, {
       source: 'theme',
       sceneJson,

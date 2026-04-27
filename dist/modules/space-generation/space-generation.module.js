@@ -13,6 +13,7 @@ const image_upload_module_1 = require("../image-upload/image-upload.module");
 const items_module_1 = require("../items/items.module");
 const spaces_module_1 = require("../spaces/spaces.module");
 const space_vision_module_1 = require("../space-vision/space-vision.module");
+const themes_module_1 = require("../themes/themes.module");
 const space_generation_controller_1 = require("./space-generation.controller");
 const space_generation_service_1 = require("./space-generation.service");
 let SpaceGenerationModule = class SpaceGenerationModule {
@@ -20,7 +21,7 @@ let SpaceGenerationModule = class SpaceGenerationModule {
 exports.SpaceGenerationModule = SpaceGenerationModule;
 exports.SpaceGenerationModule = SpaceGenerationModule = __decorate([
     (0, common_1.Module)({
-        imports: [auth_module_1.AuthModule, image_upload_module_1.ImageUploadModule, items_module_1.ItemsModule, spaces_module_1.SpacesModule, space_vision_module_1.SpaceVisionModule],
+        imports: [auth_module_1.AuthModule, image_upload_module_1.ImageUploadModule, items_module_1.ItemsModule, spaces_module_1.SpacesModule, space_vision_module_1.SpaceVisionModule, themes_module_1.ThemesModule],
         controllers: [space_generation_controller_1.SpaceGenerationController],
         providers: [space_generation_service_1.SpaceGenerationService],
         exports: [space_generation_service_1.SpaceGenerationService],

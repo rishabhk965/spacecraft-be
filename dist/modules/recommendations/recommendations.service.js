@@ -18,6 +18,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const uuid_1 = require("uuid");
 const recommendation_entity_1 = require("../../database/entities/recommendation.entity");
+const ai_orchestrator_service_1 = require("../ai/ai-orchestrator.service");
 const scene_service_1 = require("../scene/scene.service");
 const spaces_service_1 = require("../spaces/spaces.service");
 const theme_engine_service_1 = require("../themes/theme-engine.service");
@@ -26,11 +27,13 @@ let RecommendationsService = class RecommendationsService {
     spacesService;
     sceneService;
     themeEngineService;
-    constructor(recommendationsRepository, spacesService, sceneService, themeEngineService) {
+    aiOrchestratorService;
+    constructor(recommendationsRepository, spacesService, sceneService, themeEngineService, aiOrchestratorService) {
         this.recommendationsRepository = recommendationsRepository;
         this.spacesService = spacesService;
         this.sceneService = sceneService;
         this.themeEngineService = themeEngineService;
+        this.aiOrchestratorService = aiOrchestratorService;
     }
     async list(spaceId, userId) {
         const space = await this.spacesService.findOwned(spaceId, userId);
@@ -39,7 +42,7 @@ let RecommendationsService = class RecommendationsService {
             return existing;
         }
         const latest = await this.sceneService.latest(spaceId, userId);
-        return this.generate(spaceId, latest, space.activeThemeKey ?? 'modern');
+        return this.generate(spaceId, latest, space);
     }
     async accept(id, userId) {
         const recommendation = await this.findOwnedRecommendation(id, userId);
@@ -80,17 +83,27 @@ let RecommendationsService = class RecommendationsService {
         recommendation.status = 'rejected';
         return this.recommendationsRepository.save(recommendation);
     }
-    async generate(spaceId, sceneVersion, themeKey) {
-        const theme = this.themeEngineService.getTheme(themeKey);
+    async generate(spaceId, sceneVersion, space) {
+        const theme = await this.themeEngineService.getThemeById(space.themeId);
         const existingCategories = new Set(sceneVersion.sceneJson.objects.map((object) => object.category));
-        const recommendations = theme.decorativeElements
-            .filter((element) => !existingCategories.has(element.category))
+        const aiRecommendations = await this.aiOrchestratorService.generateRecommendations({
+            theme: {
+                key: theme.key,
+                name: theme.name,
+                focus: theme.focus,
+                keyElements: theme.keyElements,
+                designSpecs: theme.designSpecs,
+            },
+            items: space.items ?? [],
+        });
+        const recommendations = aiRecommendations
+            .map((element) => ({ label: element.name, reason: element.reason, category: this.categoryForThemeElement(element.name) }))
             .map((element) => this.recommendationsRepository.create({
             spaceId,
             sceneVersionId: sceneVersion.id,
             instruction: `Add ${element.label.toLowerCase()}`,
-            reasoning: `${element.reason} and aligns with the ${theme.name.toLowerCase()} theme.`,
-            impact: element.impact,
+            reasoning: element.reason,
+            impact: 'medium',
             status: 'pending',
             payload: {
                 action: 'add-object',
@@ -111,6 +124,20 @@ let RecommendationsService = class RecommendationsService {
         }
         return this.recommendationsRepository.save(recommendations);
     }
+    categoryForThemeElement(element) {
+        const value = element.toLowerCase();
+        if (/lamp|light|led|bulb/.test(value))
+            return 'lamp';
+        if (/rug|curtain|panel|cushion|knit/.test(value))
+            return 'rug';
+        if (/plant|ivy/.test(value))
+            return 'plant';
+        if (/bookshelf|shelf/.test(value))
+            return 'shelf';
+        if (/decor|stone|brick|pipe|gadget|material/.test(value))
+            return 'decor';
+        return 'decor';
+    }
     async findOwnedRecommendation(id, userId) {
         const recommendation = await this.recommendationsRepository.findOne({ where: { id } });
         if (!recommendation) {
@@ -127,6 +154,7 @@ exports.RecommendationsService = RecommendationsService = __decorate([
     __metadata("design:paramtypes", [typeorm_2.Repository,
         spaces_service_1.SpacesService,
         scene_service_1.SceneService,
-        theme_engine_service_1.ThemeEngineService])
+        theme_engine_service_1.ThemeEngineService,
+        ai_orchestrator_service_1.AiOrchestratorService])
 ], RecommendationsService);
 //# sourceMappingURL=recommendations.service.js.map

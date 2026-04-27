@@ -12,6 +12,7 @@ export interface SceneObjectInterface {
     id: string;
     category: SceneObjectCategory;
     label: string;
+    shapeType?: 'box' | 'cylinder' | 'sphere';
     position: Vector3Interface;
     rotation: Vector3Interface;
     scale: Vector3Interface;

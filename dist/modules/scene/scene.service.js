@@ -17,16 +17,19 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const scene_version_entity_1 = require("../../database/entities/scene-version.entity");
+const space_composition_service_1 = require("../items/space-composition.service");
 const spaces_service_1 = require("../spaces/spaces.service");
 const theme_engine_service_1 = require("../themes/theme-engine.service");
 let SceneService = class SceneService {
     sceneVersionsRepository;
     spacesService;
     themeEngineService;
-    constructor(sceneVersionsRepository, spacesService, themeEngineService) {
+    spaceCompositionService;
+    constructor(sceneVersionsRepository, spacesService, themeEngineService, spaceCompositionService) {
         this.sceneVersionsRepository = sceneVersionsRepository;
         this.spacesService = spacesService;
         this.themeEngineService = themeEngineService;
+        this.spaceCompositionService = spaceCompositionService;
     }
     async latest(spaceId, userId) {
         await this.spacesService.findOwned(spaceId, userId);
@@ -72,8 +75,9 @@ let SceneService = class SceneService {
     }
     async applyTheme(spaceId, userId, dto) {
         const latest = await this.latest(spaceId, userId);
-        const sceneJson = this.themeEngineService.applyTheme(latest.sceneJson, dto.themeKey);
-        await this.spacesService.updateTheme(spaceId, userId, dto.themeKey);
+        const space = await this.spacesService.updateTheme(spaceId, userId, dto.themeId);
+        const theme = await this.themeEngineService.getThemeById(space.themeId);
+        const sceneJson = this.themeEngineService.applyTheme(this.spaceCompositionService.composeSpaceItems(space.items ?? [], theme.key), theme);
         return this.createVersion(spaceId, userId, {
             source: 'theme',
             sceneJson,
@@ -94,6 +98,7 @@ exports.SceneService = SceneService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(scene_version_entity_1.SceneVersionEntity)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         spaces_service_1.SpacesService,
-        theme_engine_service_1.ThemeEngineService])
+        theme_engine_service_1.ThemeEngineService,
+        space_composition_service_1.SpaceCompositionService])
 ], SceneService);
 //# sourceMappingURL=scene.service.js.map

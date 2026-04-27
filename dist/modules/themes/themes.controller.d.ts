@@ -1,8 +1,8 @@
 import { ApiResponseDto } from '../../common/dto/api-response.dto';
-import { ThemeEngineService } from './theme-engine.service';
+import { ThemesService } from './themes.service';
 export declare class ThemesController {
-    private readonly themeEngineService;
-    constructor(themeEngineService: ThemeEngineService);
-    list(): ApiResponseDto<import("../../common/interfaces/theme.interface").ThemeDefinitionInterface[]>;
-    get(key: string): ApiResponseDto<import("../../common/interfaces/theme.interface").ThemeDefinitionInterface>;
+    private readonly themesService;
+    constructor(themesService: ThemesService);
+    list(): Promise<ApiResponseDto<import("./dto/theme-response.dto").ThemeResponseDto[]>>;
+    get(key: string): Promise<ApiResponseDto<import("./dto/theme-response.dto").ThemeResponseDto>>;
 }

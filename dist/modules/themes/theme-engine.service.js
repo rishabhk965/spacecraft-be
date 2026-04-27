@@ -5,30 +5,33 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ThemeEngineService = void 0;
 const common_1 = require("@nestjs/common");
-const theme_definitions_1 = require("./theme-definitions");
+const themes_service_1 = require("./themes.service");
 let ThemeEngineService = class ThemeEngineService {
-    listThemes() {
-        return theme_definitions_1.THEME_DEFINITIONS;
+    themesService;
+    constructor(themesService) {
+        this.themesService = themesService;
     }
-    getTheme(key) {
-        const theme = theme_definitions_1.THEME_DEFINITIONS.find((candidate) => candidate.key === key);
-        if (!theme) {
-            throw new common_1.BadRequestException(`Unknown theme '${key}'`);
-        }
-        return theme;
+    async getThemeById(themeId) {
+        return this.themesService.findById(themeId);
     }
-    applyTheme(scene, themeKey) {
-        const theme = this.getTheme(themeKey);
+    async getThemeByKey(themeKey) {
+        return this.themesService.findByKey(themeKey);
+    }
+    applyTheme(scene, theme) {
         const themedObjects = scene.objects.map((object, index) => this.applyObjectStyle(object, theme, index, scene.objects.length));
+        const [wallColor, floorMaterial] = this.getRoomColors(theme);
         return {
             ...scene,
             room: {
                 ...scene.room,
-                wallColor: theme.palette.wall,
-                floorMaterial: theme.palette.floor,
+                wallColor,
+                floorMaterial,
             },
             objects: this.preventObviousOverlaps(themedObjects),
             theme: {
@@ -38,7 +41,8 @@ let ThemeEngineService = class ThemeEngineService {
         };
     }
     applyObjectStyle(object, theme, index, total) {
-        const spacingMultiplier = theme.layoutRules.spacing === 'airy' ? 1.25 : theme.layoutRules.spacing === 'compact' ? 0.85 : 1;
+        const palette = theme.designSpecs.colorPalette;
+        const spacingMultiplier = this.getSpacingMultiplier(theme);
         const centerOffset = index - (total - 1) / 2;
         return {
             ...object,
@@ -48,10 +52,24 @@ let ThemeEngineService = class ThemeEngineService {
             },
             material: {
                 ...object.material,
-                color: object.category === 'rug' ? theme.palette.accent : theme.palette.primary,
+                color: object.category === 'rug'
+                    ? palette[2] ?? palette[0] ?? '#94A3B8'
+                    : palette[index % palette.length] ?? '#94A3B8',
                 finish: object.category === 'lamp' ? 'metal' : object.material.finish,
             },
         };
+    }
+    getRoomColors(theme) {
+        const palette = theme.designSpecs.colorPalette;
+        return [palette[2] ?? palette[0] ?? '#F8FAFC', palette[1] ?? palette[0] ?? '#CBD5E1'];
+    }
+    getSpacingMultiplier(theme) {
+        const focus = theme.focus.toLowerCase();
+        if (focus.includes('clarity') || focus.includes('minimal'))
+            return 1.25;
+        if (focus.includes('intimate') || focus.includes('cozy'))
+            return 0.9;
+        return 1;
     }
     preventObviousOverlaps(objects) {
         const occupied = new Set();
@@ -73,6 +91,7 @@ let ThemeEngineService = class ThemeEngineService {
 };
 exports.ThemeEngineService = ThemeEngineService;
 exports.ThemeEngineService = ThemeEngineService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [themes_service_1.ThemesService])
 ], ThemeEngineService);
 //# sourceMappingURL=theme-engine.service.js.map

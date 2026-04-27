@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { ItemDefinitionInterface } from '../../common/interfaces/item.interface';
 import { SceneJsonInterface, SceneObjectCategory } from '../../common/interfaces/scene.interface';
+import { SpaceItemInterface } from '../../common/interfaces/space-item.interface';
 import { ItemEntity } from '../../database/entities/item.entity';
 
 @Injectable()
@@ -63,6 +65,125 @@ export class SpaceCompositionService {
     };
   }
 
+  composeSpaceItems(items: SpaceItemInterface[], themeKey: string | null = null): SceneJsonInterface {
+    return {
+      room: {
+        width: 10,
+        depth: 10,
+        height: 2.8,
+        layoutConfidence: items.length > 0 ? averageConfidence(items) : 0.4,
+        wallColor: '#F8FAFC',
+        floorMaterial: '#CBD5E1',
+      },
+      objects: items.map((item) => ({
+        id: item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+        category: this.toSceneCategory(item.name),
+        label: item.name,
+        shapeType: item.shapeType ?? 'box',
+        position: {
+          x: item.position[0],
+          y: item.position[1],
+          z: item.position[2],
+        },
+        rotation: {
+          x: item.rotation[0],
+          y: item.rotation[1],
+          z: item.rotation[2],
+        },
+        scale: {
+          x: item.dimensions?.width ?? 0.8,
+          y: item.dimensions?.height ?? 0.8,
+          z: item.dimensions?.depth ?? 0.8,
+        },
+        material: {
+          color: item.material?.color ?? '#94A3B8',
+          finish: item.material?.finish ?? 'matte',
+        },
+        confidence: item.confidence ?? 0.72,
+        source: item.ai?.provider === 'fallback' ? 'theme' : 'vision',
+      })),
+      constraints: [
+        {
+          type: 'walkway',
+          objectIds: items.map((item) => item.name),
+          description: 'Keep a clear walking path through the 10x10 meter room',
+        },
+        {
+          type: 'no-overlap',
+          objectIds: items.map((item) => item.name),
+          description: 'Renderable item bounding boxes should not overlap',
+        },
+      ],
+      theme: {
+        activeThemeKey: themeKey,
+        appliedAt: themeKey ? new Date().toISOString() : null,
+      },
+      recommendationContext: {
+        acceptedIds: [],
+        rejectedIds: [],
+      },
+    };
+  }
+
+  composeDefinitions(definitions: ItemDefinitionInterface[], themeKey: string | null = null): SceneJsonInterface {
+    return {
+      room: {
+        width: 6,
+        depth: 5,
+        height: 2.8,
+        layoutConfidence: definitions.length > 0 ? 0.78 : 0.4,
+        wallColor: '#F8FAFC',
+        floorMaterial: '#CBD5E1',
+      },
+      objects: definitions.map((definition) => ({
+        id: definition.type,
+        category: this.toSceneCategory(definition.type),
+        label: definition.name ?? definition.type,
+        position: {
+          x: definition.position.x,
+          y: definition.position.y,
+          z: definition.position.z,
+        },
+        rotation: {
+          x: definition.rotation.x,
+          y: definition.rotation.y,
+          z: definition.rotation.z,
+        },
+        scale: {
+          x: definition.dimensions.width,
+          y: definition.dimensions.height,
+          z: definition.dimensions.depth,
+        },
+        material: {
+          color: definition.meta.material?.color ?? '#94A3B8',
+          finish: definition.meta.material?.finish ?? 'matte',
+        },
+        confidence: definition.meta.llm?.confidence ?? 0.78,
+        source: 'vision',
+      })),
+      constraints: [
+        {
+          type: 'walkway',
+          objectIds: definitions.map((definition) => definition.type),
+          description: 'Keep a clear walking path through the primary layout zone',
+        },
+        {
+          type: 'no-overlap',
+          objectIds: definitions.map((definition) => definition.type),
+          description: 'Renderable item bounding boxes should not overlap',
+        },
+      ],
+      theme: {
+        activeThemeKey: themeKey,
+        appliedAt: themeKey ? new Date().toISOString() : null,
+      },
+      recommendationContext: {
+        acceptedIds: [],
+        rejectedIds: [],
+      },
+    };
+  }
+
   private toSceneCategory(type: string): SceneObjectCategory {
     if (type.includes('sofa')) return 'sofa';
     if (type.includes('bed')) return 'bed';
@@ -76,4 +197,9 @@ export class SpaceCompositionService {
     if (type.includes('decor') || type.includes('painting') || type.includes('mirror')) return 'decor';
     return 'unknown';
   }
+}
+
+function averageConfidence(items: SpaceItemInterface[]): number {
+  const total = items.reduce((sum, item) => sum + (item.confidence ?? 0.72), 0);
+  return Number((total / items.length).toFixed(2));
 }

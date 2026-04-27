@@ -16,6 +16,7 @@ const item_entity_1 = require("./item.entity");
 const recommendation_entity_1 = require("./recommendation.entity");
 const scene_version_entity_1 = require("./scene-version.entity");
 const space_asset_entity_1 = require("./space-asset.entity");
+const theme_entity_1 = require("./theme.entity");
 const user_entity_1 = require("./user.entity");
 let SpaceEntity = class SpaceEntity {
     id;
@@ -23,10 +24,13 @@ let SpaceEntity = class SpaceEntity {
     userId;
     name;
     description;
+    theme;
+    themeId;
     activeThemeKey;
+    items;
     assets;
     furnitureInputs;
-    items;
+    itemEntities;
     sceneVersions;
     recommendations;
     createdAt;
@@ -55,9 +59,23 @@ __decorate([
     __metadata("design:type", Object)
 ], SpaceEntity.prototype, "description", void 0);
 __decorate([
+    (0, typeorm_1.ManyToOne)(() => theme_entity_1.ThemeEntity, (theme) => theme.spaces, { nullable: false }),
+    (0, typeorm_1.JoinColumn)({ name: 'themeId' }),
+    __metadata("design:type", theme_entity_1.ThemeEntity)
+], SpaceEntity.prototype, "theme", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'uuid' }),
+    (0, typeorm_1.Index)(),
+    __metadata("design:type", String)
+], SpaceEntity.prototype, "themeId", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 60, nullable: true }),
     __metadata("design:type", Object)
 ], SpaceEntity.prototype, "activeThemeKey", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'jsonb', default: () => "'[]'::jsonb" }),
+    __metadata("design:type", Array)
+], SpaceEntity.prototype, "items", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => space_asset_entity_1.SpaceAssetEntity, (asset) => asset.space),
     __metadata("design:type", Array)
@@ -69,7 +87,7 @@ __decorate([
 __decorate([
     (0, typeorm_1.OneToMany)(() => item_entity_1.ItemEntity, (item) => item.space),
     __metadata("design:type", Array)
-], SpaceEntity.prototype, "items", void 0);
+], SpaceEntity.prototype, "itemEntities", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => scene_version_entity_1.SceneVersionEntity, (sceneVersion) => sceneVersion.space),
     __metadata("design:type", Array)

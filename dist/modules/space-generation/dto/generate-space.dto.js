@@ -16,6 +16,7 @@ class GenerateSpaceDto {
     description;
     items;
     theme;
+    themeId;
     imageIds = [];
 }
 exports.GenerateSpaceDto = GenerateSpaceDto;
@@ -40,6 +41,12 @@ __decorate([
     (0, class_validator_1.MaxLength)(80),
     __metadata("design:type", String)
 ], GenerateSpaceDto.prototype, "theme", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: '11111111-1111-4111-8111-111111111111' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], GenerateSpaceDto.prototype, "themeId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ example: ['image-id-1', 'image-id-2'] }),
     (0, class_validator_1.IsArray)(),

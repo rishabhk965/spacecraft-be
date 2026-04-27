@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { SceneObjectCategory } from '../../common/interfaces/scene.interface';
 import { RecommendationEntity } from '../../database/entities/recommendation.entity';
 import { SceneVersionEntity } from '../../database/entities/scene-version.entity';
+import { SpaceEntity } from '../../database/entities/space.entity';
+import { AiOrchestratorService } from '../ai/ai-orchestrator.service';
 import { SceneService } from '../scene/scene.service';
 import { SpacesService } from '../spaces/spaces.service';
 import { ThemeEngineService } from '../themes/theme-engine.service';
@@ -17,6 +19,7 @@ export class RecommendationsService {
     private readonly spacesService: SpacesService,
     private readonly sceneService: SceneService,
     private readonly themeEngineService: ThemeEngineService,
+    private readonly aiOrchestratorService: AiOrchestratorService,
   ) {}
 
   async list(spaceId: string, userId: string): Promise<RecommendationEntity[]> {
@@ -27,7 +30,7 @@ export class RecommendationsService {
     }
 
     const latest = await this.sceneService.latest(spaceId, userId);
-    return this.generate(spaceId, latest, space.activeThemeKey ?? 'modern');
+    return this.generate(spaceId, latest, space);
   }
 
   async accept(id: string, userId: string): Promise<RecommendationEntity> {
@@ -75,19 +78,29 @@ export class RecommendationsService {
   private async generate(
     spaceId: string,
     sceneVersion: SceneVersionEntity,
-    themeKey: string,
+    space: SpaceEntity,
   ): Promise<RecommendationEntity[]> {
-    const theme = this.themeEngineService.getTheme(themeKey);
+    const theme = await this.themeEngineService.getThemeById(space.themeId);
     const existingCategories = new Set(sceneVersion.sceneJson.objects.map((object) => object.category));
-    const recommendations = theme.decorativeElements
-      .filter((element) => !existingCategories.has(element.category))
+    const aiRecommendations = await this.aiOrchestratorService.generateRecommendations({
+      theme: {
+        key: theme.key,
+        name: theme.name,
+        focus: theme.focus,
+        keyElements: theme.keyElements,
+        designSpecs: theme.designSpecs,
+      },
+      items: space.items ?? [],
+    });
+    const recommendations = aiRecommendations
+      .map((element) => ({ label: element.name, reason: element.reason, category: this.categoryForThemeElement(element.name) }))
       .map((element) =>
         this.recommendationsRepository.create({
           spaceId,
           sceneVersionId: sceneVersion.id,
           instruction: `Add ${element.label.toLowerCase()}`,
-          reasoning: `${element.reason} and aligns with the ${theme.name.toLowerCase()} theme.`,
-          impact: element.impact,
+          reasoning: element.reason,
+          impact: 'medium',
           status: 'pending',
           payload: {
             action: 'add-object',
@@ -112,6 +125,16 @@ export class RecommendationsService {
     }
 
     return this.recommendationsRepository.save(recommendations);
+  }
+
+  private categoryForThemeElement(element: string): SceneObjectCategory {
+    const value = element.toLowerCase();
+    if (/lamp|light|led|bulb/.test(value)) return 'lamp';
+    if (/rug|curtain|panel|cushion|knit/.test(value)) return 'rug';
+    if (/plant|ivy/.test(value)) return 'plant';
+    if (/bookshelf|shelf/.test(value)) return 'shelf';
+    if (/decor|stone|brick|pipe|gadget|material/.test(value)) return 'decor';
+    return 'decor';
   }
 
   private async findOwnedRecommendation(id: string, userId: string): Promise<RecommendationEntity> {

@@ -17,6 +17,7 @@ const item_llm_service_1 = require("../items/item-llm.service");
 const space_composition_service_1 = require("../items/space-composition.service");
 const spaces_service_1 = require("../spaces/spaces.service");
 const space_vision_service_1 = require("../space-vision/space-vision.service");
+const theme_engine_service_1 = require("../themes/theme-engine.service");
 let SpaceGenerationService = class SpaceGenerationService {
     spacesService;
     imageUploadService;
@@ -24,20 +25,23 @@ let SpaceGenerationService = class SpaceGenerationService {
     itemsService;
     itemLLMService;
     spaceCompositionService;
-    constructor(spacesService, imageUploadService, spaceVisionService, itemsService, itemLLMService, spaceCompositionService) {
+    themeEngineService;
+    constructor(spacesService, imageUploadService, spaceVisionService, itemsService, itemLLMService, spaceCompositionService, themeEngineService) {
         this.spacesService = spacesService;
         this.imageUploadService = imageUploadService;
         this.spaceVisionService = spaceVisionService;
         this.itemsService = itemsService;
         this.itemLLMService = itemLLMService;
         this.spaceCompositionService = spaceCompositionService;
+        this.themeEngineService = themeEngineService;
     }
     async generate(spaceId, userId, dto) {
         const space = await this.spacesService.findOwned(spaceId, userId);
         const images = await this.imageUploadService.findOwnedImages(spaceId, userId, dto.imageIds ?? []);
         const vision = await this.spaceVisionService.analyzeImages(images);
         const existingItems = await this.itemsService.findEntitiesBySpace(spaceId, userId);
-        const prompt = [dto.description ?? space.description ?? space.name, ...(dto.items ?? []), vision.roomType, vision.theme]
+        const theme = await this.themeEngineService.getThemeById(dto.themeId ?? space.themeId);
+        const prompt = [dto.description ?? space.description ?? space.name, theme.name, theme.focus, ...(dto.items ?? []), vision.roomType, vision.theme]
             .filter(Boolean)
             .join(', ');
         const textDefinitions = await this.itemLLMService.generateItems({
@@ -46,11 +50,13 @@ let SpaceGenerationService = class SpaceGenerationService {
             existingItems,
         });
         const definitions = this.mergeDefinitions([...vision.detectedItems, ...textDefinitions]);
-        if (definitions.length > 0) {
-            await this.itemsService.createManyFromDefinitions(spaceId, userId, definitions);
-        }
-        const allItems = await this.itemsService.findEntitiesBySpace(spaceId, userId);
-        const sceneJson = this.spaceCompositionService.compose(allItems);
+        const canonicalItems = this.mergeSpaceItems([
+            ...(space.items ?? []),
+            ...(dto.items ?? []).map((name) => this.spaceItemFromName(name)),
+            ...definitions.map((definition) => this.spaceItemFromName(definition.name ?? definition.type)),
+        ]);
+        const updatedSpace = await this.spacesService.updateItems(spaceId, userId, { items: canonicalItems });
+        const sceneJson = this.themeEngineService.applyTheme(this.spaceCompositionService.composeSpaceItems(updatedSpace.items ?? [], theme.key), theme);
         const sceneVersion = await this.itemsService.createSceneVersionFromSceneJson(spaceId, userId, sceneJson);
         return { vision, sceneVersion };
     }
@@ -58,6 +64,21 @@ let SpaceGenerationService = class SpaceGenerationService {
         const byType = new Map();
         definitions.forEach((definition) => byType.set(definition.type, definition));
         return [...byType.values()];
+    }
+    mergeSpaceItems(items) {
+        const byName = new Map();
+        items.forEach((item) => {
+            if (item.name.trim())
+                byName.set(item.name.trim().toLowerCase(), item);
+        });
+        return [...byName.values()];
+    }
+    spaceItemFromName(name) {
+        return {
+            name,
+            position: [0, 0, 0],
+            rotation: [0, 0, 0],
+        };
     }
 };
 exports.SpaceGenerationService = SpaceGenerationService;
@@ -68,6 +89,7 @@ exports.SpaceGenerationService = SpaceGenerationService = __decorate([
         space_vision_service_1.SpaceVisionService,
         items_service_1.ItemsService,
         item_llm_service_1.ItemLLMService,
-        space_composition_service_1.SpaceCompositionService])
+        space_composition_service_1.SpaceCompositionService,
+        theme_engine_service_1.ThemeEngineService])
 ], SpaceGenerationService);
 //# sourceMappingURL=space-generation.service.js.map

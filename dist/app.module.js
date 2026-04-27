@@ -10,6 +10,7 @@ exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const typeorm_1 = require("@nestjs/typeorm");
+const ai_module_1 = require("./modules/ai/ai.module");
 const ai_pipeline_module_1 = require("./modules/ai-pipeline/ai-pipeline.module");
 const assets_module_1 = require("./modules/assets/assets.module");
 const auth_module_1 = require("./modules/auth/auth.module");
@@ -25,6 +26,7 @@ const space_generation_module_1 = require("./modules/space-generation/space-gene
 const space_vision_module_1 = require("./modules/space-vision/space-vision.module");
 const support_module_1 = require("./modules/support/support.module");
 const themes_module_1 = require("./modules/themes/themes.module");
+const trial_module_1 = require("./modules/trial/trial.module");
 const users_module_1 = require("./modules/users/users.module");
 let AppModule = class AppModule {
 };
@@ -48,6 +50,7 @@ exports.AppModule = AppModule = __decorate([
             profile_module_1.ProfileModule,
             navigation_module_1.NavigationModule,
             support_module_1.SupportModule,
+            trial_module_1.TrialModule,
             billing_module_1.BillingModule,
             spaces_module_1.SpacesModule,
             items_module_1.ItemsModule,
@@ -57,6 +60,7 @@ exports.AppModule = AppModule = __decorate([
             assets_module_1.AssetsModule,
             themes_module_1.ThemesModule,
             scene_module_1.SceneModule,
+            ai_module_1.AiModule,
             ai_pipeline_module_1.AiPipelineModule,
             recommendations_module_1.RecommendationsModule,
         ],

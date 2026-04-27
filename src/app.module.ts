@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AiModule } from './modules/ai/ai.module';
 import { AiPipelineModule } from './modules/ai-pipeline/ai-pipeline.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -16,6 +17,7 @@ import { SpaceGenerationModule } from './modules/space-generation/space-generati
 import { SpaceVisionModule } from './modules/space-vision/space-vision.module';
 import { SupportModule } from './modules/support/support.module';
 import { ThemesModule } from './modules/themes/themes.module';
+import { TrialModule } from './modules/trial/trial.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -37,6 +39,7 @@ import { UsersModule } from './modules/users/users.module';
     ProfileModule,
     NavigationModule,
     SupportModule,
+    TrialModule,
     BillingModule,
     SpacesModule,
     ItemsModule,
@@ -46,6 +49,7 @@ import { UsersModule } from './modules/users/users.module';
     AssetsModule,
     ThemesModule,
     SceneModule,
+    AiModule,
     AiPipelineModule,
     RecommendationsModule,
   ],

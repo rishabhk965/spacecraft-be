@@ -8,9 +8,12 @@
     "start:dev": "nest start --watch",
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
+    "migration:run": "typeorm-ts-node-commonjs -d src/database/typeorm.datasource.ts migration:run",
+    "migration:revert": "typeorm-ts-node-commonjs -d src/database/typeorm.datasource.ts migration:revert",
     "test": "jest"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.0.0",

@@ -8,16 +8,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ThemesModule = void 0;
 const common_1 = require("@nestjs/common");
+const typeorm_1 = require("@nestjs/typeorm");
+const theme_entity_1 = require("../../database/entities/theme.entity");
 const themes_controller_1 = require("./themes.controller");
 const theme_engine_service_1 = require("./theme-engine.service");
+const themes_service_1 = require("./themes.service");
 let ThemesModule = class ThemesModule {
 };
 exports.ThemesModule = ThemesModule;
 exports.ThemesModule = ThemesModule = __decorate([
     (0, common_1.Module)({
+        imports: [typeorm_1.TypeOrmModule.forFeature([theme_entity_1.ThemeEntity])],
         controllers: [themes_controller_1.ThemesController],
-        providers: [theme_engine_service_1.ThemeEngineService],
-        exports: [theme_engine_service_1.ThemeEngineService],
+        providers: [theme_engine_service_1.ThemeEngineService, themes_service_1.ThemesService],
+        exports: [theme_engine_service_1.ThemeEngineService, themes_service_1.ThemesService],
     })
 ], ThemesModule);
 //# sourceMappingURL=themes.module.js.map

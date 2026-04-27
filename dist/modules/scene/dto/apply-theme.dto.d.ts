@@ -1,3 +1,3 @@
 export declare class ApplyThemeDto {
-    themeKey: string;
+    themeId: string;
 }

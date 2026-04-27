@@ -11,10 +11,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateSpaceDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const space_item_dto_1 = require("./space-item.dto");
 class CreateSpaceDto {
     name;
     description;
+    themeId;
+    items;
 }
 exports.CreateSpaceDto = CreateSpaceDto;
 __decorate([
@@ -31,4 +35,17 @@ __decorate([
     (0, class_validator_1.MaxLength)(1000),
     __metadata("design:type", String)
 ], CreateSpaceDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '11111111-1111-4111-8111-111111111111' }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CreateSpaceDto.prototype, "themeId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ type: [space_item_dto_1.SpaceItemDto] }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => space_item_dto_1.SpaceItemDto),
+    __metadata("design:type", Array)
+], CreateSpaceDto.prototype, "items", void 0);
 //# sourceMappingURL=create-space.dto.js.map

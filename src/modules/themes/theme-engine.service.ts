@@ -1,34 +1,32 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { SceneJsonInterface, SceneObjectInterface } from '../../common/interfaces/scene.interface';
-import { ThemeDefinitionInterface } from '../../common/interfaces/theme.interface';
-import { THEME_DEFINITIONS } from './theme-definitions';
+import { ThemeEntity } from '../../database/entities/theme.entity';
+import { ThemesService } from './themes.service';
 
 @Injectable()
 export class ThemeEngineService {
-  listThemes(): ThemeDefinitionInterface[] {
-    return THEME_DEFINITIONS;
+  constructor(private readonly themesService: ThemesService) {}
+
+  async getThemeById(themeId: string): Promise<ThemeEntity> {
+    return this.themesService.findById(themeId);
   }
 
-  getTheme(key: string): ThemeDefinitionInterface {
-    const theme = THEME_DEFINITIONS.find((candidate) => candidate.key === key);
-    if (!theme) {
-      throw new BadRequestException(`Unknown theme '${key}'`);
-    }
-    return theme;
+  async getThemeByKey(themeKey: string): Promise<ThemeEntity> {
+    return this.themesService.findByKey(themeKey);
   }
 
-  applyTheme(scene: SceneJsonInterface, themeKey: string): SceneJsonInterface {
-    const theme = this.getTheme(themeKey);
+  applyTheme(scene: SceneJsonInterface, theme: ThemeEntity): SceneJsonInterface {
     const themedObjects = scene.objects.map((object, index) =>
       this.applyObjectStyle(object, theme, index, scene.objects.length),
     );
+    const [wallColor, floorMaterial] = this.getRoomColors(theme);
 
     return {
       ...scene,
       room: {
         ...scene.room,
-        wallColor: theme.palette.wall,
-        floorMaterial: theme.palette.floor,
+        wallColor,
+        floorMaterial,
       },
       objects: this.preventObviousOverlaps(themedObjects),
       theme: {
@@ -40,11 +38,12 @@ export class ThemeEngineService {
 
   private applyObjectStyle(
     object: SceneObjectInterface,
-    theme: ThemeDefinitionInterface,
+    theme: ThemeEntity,
     index: number,
     total: number,
   ): SceneObjectInterface {
-    const spacingMultiplier = theme.layoutRules.spacing === 'airy' ? 1.25 : theme.layoutRules.spacing === 'compact' ? 0.85 : 1;
+    const palette = theme.designSpecs.colorPalette;
+    const spacingMultiplier = this.getSpacingMultiplier(theme);
     const centerOffset = index - (total - 1) / 2;
 
     return {
@@ -55,10 +54,25 @@ export class ThemeEngineService {
       },
       material: {
         ...object.material,
-        color: object.category === 'rug' ? theme.palette.accent : theme.palette.primary,
+        color:
+          object.category === 'rug'
+            ? palette[2] ?? palette[0] ?? '#94A3B8'
+            : palette[index % palette.length] ?? '#94A3B8',
         finish: object.category === 'lamp' ? 'metal' : object.material.finish,
       },
     };
+  }
+
+  private getRoomColors(theme: ThemeEntity): [string, string] {
+    const palette = theme.designSpecs.colorPalette;
+    return [palette[2] ?? palette[0] ?? '#F8FAFC', palette[1] ?? palette[0] ?? '#CBD5E1'];
+  }
+
+  private getSpacingMultiplier(theme: ThemeEntity): number {
+    const focus = theme.focus.toLowerCase();
+    if (focus.includes('clarity') || focus.includes('minimal')) return 1.25;
+    if (focus.includes('intimate') || focus.includes('cozy')) return 0.9;
+    return 1;
   }
 
   private preventObviousOverlaps(objects: SceneObjectInterface[]): SceneObjectInterface[] {

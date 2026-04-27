@@ -16,17 +16,19 @@ exports.ThemesController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const api_response_dto_1 = require("../../common/dto/api-response.dto");
-const theme_engine_service_1 = require("./theme-engine.service");
+const themes_service_1 = require("./themes.service");
 let ThemesController = class ThemesController {
-    themeEngineService;
-    constructor(themeEngineService) {
-        this.themeEngineService = themeEngineService;
+    themesService;
+    constructor(themesService) {
+        this.themesService = themesService;
     }
-    list() {
-        return new api_response_dto_1.ApiResponseDto('Themes fetched', this.themeEngineService.listThemes());
+    async list() {
+        const themes = await this.themesService.list();
+        return new api_response_dto_1.ApiResponseDto('Themes fetched', themes.map((theme) => this.themesService.toResponse(theme)));
     }
-    get(key) {
-        return new api_response_dto_1.ApiResponseDto('Theme fetched', this.themeEngineService.getTheme(key));
+    async get(key) {
+        const theme = await this.themesService.findByKey(key);
+        return new api_response_dto_1.ApiResponseDto('Theme fetched', this.themesService.toResponse(theme));
     }
 };
 exports.ThemesController = ThemesController;
@@ -34,18 +36,18 @@ __decorate([
     (0, common_1.Get)(),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], ThemesController.prototype, "list", null);
 __decorate([
     (0, common_1.Get)(':key'),
     __param(0, (0, common_1.Param)('key')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], ThemesController.prototype, "get", null);
 exports.ThemesController = ThemesController = __decorate([
     (0, swagger_1.ApiTags)('Themes'),
     (0, common_1.Controller)('themes'),
-    __metadata("design:paramtypes", [theme_engine_service_1.ThemeEngineService])
+    __metadata("design:paramtypes", [themes_service_1.ThemesService])
 ], ThemesController);
 //# sourceMappingURL=themes.controller.js.map

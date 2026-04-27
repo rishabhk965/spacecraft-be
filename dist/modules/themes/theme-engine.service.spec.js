@@ -28,12 +28,24 @@ describe('ThemeEngineService', () => {
         theme: { activeThemeKey: null, appliedAt: null },
         recommendationContext: { acceptedIds: [], rejectedIds: [] },
     };
+    const modernTheme = {
+        id: '44444444-4444-4444-8444-444444444444',
+        key: 'quiet-luxury',
+        name: 'Quiet Luxury',
+        focus: 'Sophisticated, understated high-end comfort',
+        keyElements: ['Wool-and-silk rugs', 'Polished materials'],
+        designSpecs: {
+            lighting: 'Designer statement lamps; warm dimming',
+            colorPalette: ['#F7E7CE', '#483C32', '#333333'],
+            texture: 'Sleek & refined (silk, cashmere)',
+        },
+    };
     it('applies theme colors and metadata without mutating the source scene', () => {
-        const service = new theme_engine_service_1.ThemeEngineService();
-        const result = service.applyTheme(baseScene, 'modern');
-        expect(result.room.wallColor).toBe('#F8FAFC');
-        expect(result.objects[0].material.color).toBe('#0F172A');
-        expect(result.theme.activeThemeKey).toBe('modern');
+        const service = new theme_engine_service_1.ThemeEngineService({});
+        const result = service.applyTheme(baseScene, modernTheme);
+        expect(result.room.wallColor).toBe('#333333');
+        expect(result.objects[0].material.color).toBe('#F7E7CE');
+        expect(result.theme.activeThemeKey).toBe('quiet-luxury');
         expect(baseScene.theme.activeThemeKey).toBeNull();
     });
 });

@@ -35,7 +35,7 @@ __decorate([
     __metadata("design:type", String)
 ], ItemEntity.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => space_entity_1.SpaceEntity, (space) => space.items, { onDelete: 'CASCADE' }),
+    (0, typeorm_1.ManyToOne)(() => space_entity_1.SpaceEntity, (space) => space.itemEntities, { onDelete: 'CASCADE' }),
     __metadata("design:type", space_entity_1.SpaceEntity)
 ], ItemEntity.prototype, "space", void 0);
 __decorate([

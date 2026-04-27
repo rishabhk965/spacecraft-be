@@ -15,7 +15,7 @@ export class ItemEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => SpaceEntity, (space) => space.items, { onDelete: 'CASCADE' })
+  @ManyToOne(() => SpaceEntity, (space) => space.itemEntities, { onDelete: 'CASCADE' })
   space: SpaceEntity;
 
   @Column({ type: 'uuid' })

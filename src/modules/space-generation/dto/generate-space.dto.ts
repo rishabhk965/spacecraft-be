@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsArray, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class GenerateSpaceDto {
   @ApiPropertyOptional({ example: 'A calm private office with natural light and a reading corner' })
@@ -19,6 +19,11 @@ export class GenerateSpaceDto {
   @IsString()
   @MaxLength(80)
   theme?: string;
+
+  @ApiPropertyOptional({ example: '11111111-1111-4111-8111-111111111111' })
+  @IsOptional()
+  @IsUUID()
+  themeId?: string;
 
   @ApiProperty({ example: ['image-id-1', 'image-id-2'] })
   @IsArray()

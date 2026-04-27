@@ -1,18 +1,30 @@
 import { Repository } from 'typeorm';
+import { AiDesignInsightInterface } from '../../common/interfaces/space-item.interface';
 import { FurnitureInputEntity } from '../../database/entities/furniture-input.entity';
 import { SpaceEntity } from '../../database/entities/space.entity';
+import { AiOrchestratorService } from '../ai/ai-orchestrator.service';
 import { BillingService } from '../billing/billing.service';
+import { ThemesService } from '../themes/themes.service';
 import { CreateFurnitureInputDto } from './dto/create-furniture-input.dto';
 import { CreateSpaceDto } from './dto/create-space.dto';
+import { GenerateAiDesignDto } from './dto/generate-ai-design.dto';
+import { UpdateSpaceItemsDto } from './dto/update-space-items.dto';
 export declare class SpacesService {
     private readonly spacesRepository;
     private readonly furnitureInputsRepository;
     private readonly billingService;
-    constructor(spacesRepository: Repository<SpaceEntity>, furnitureInputsRepository: Repository<FurnitureInputEntity>, billingService: BillingService);
+    private readonly themesService;
+    private readonly aiOrchestratorService;
+    constructor(spacesRepository: Repository<SpaceEntity>, furnitureInputsRepository: Repository<FurnitureInputEntity>, billingService: BillingService, themesService: ThemesService, aiOrchestratorService: AiOrchestratorService);
     create(userId: string, dto: CreateSpaceDto): Promise<SpaceEntity>;
     list(userId: string): Promise<SpaceEntity[]>;
     findOwned(spaceId: string, userId: string): Promise<SpaceEntity>;
-    updateTheme(spaceId: string, userId: string, themeKey: string): Promise<SpaceEntity>;
+    updateTheme(spaceId: string, userId: string, themeId: string): Promise<SpaceEntity>;
+    updateItems(spaceId: string, userId: string, dto: UpdateSpaceItemsDto): Promise<SpaceEntity>;
+    generateAiDesign(spaceId: string, userId: string, dto: GenerateAiDesignDto): Promise<AiDesignInsightInterface>;
     addFurnitureInput(spaceId: string, userId: string, dto: CreateFurnitureInputDto): Promise<FurnitureInputEntity>;
     listFurnitureInputs(spaceId: string, userId: string): Promise<FurnitureInputEntity[]>;
+    private normalizeSpaceItems;
+    private beautifyItems;
+    private toSpatialTheme;
 }
